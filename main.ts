@@ -5,7 +5,7 @@
 // could hear in a code review to /output/entry.txt. No input, no network,
 // no secrets — the sentence is the whole entry.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // The sentence a reviewer would actually say, in one breath: the commit
 // claims to fix a bug, and the diff quietly deletes the only test that
@@ -33,3 +33,10 @@ const entry = checkSentence(SENTENCE);
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", entry, "utf8");
+
+// Read-back: verify the file on disk is byte-exact, so a silent short
+// write can never ship a truncated entry.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== entry) {
+  throw new Error("Read-back mismatch: /output/entry.txt differs from the entry.");
+}
